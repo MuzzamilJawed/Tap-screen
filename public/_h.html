@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="/shared/base.css"><link rel="stylesheet" href="/play/controller.css"></head>
+<body><section class="view"><div id="controllerRoot" class="controller-root"></div></section>
+<script type="module">
+const id=new URLSearchParams(location.search).get('g');
+const phaseMsg={'thumb-sprint':{phase:'go'},'combo-clash':{phase:'fight',fighters:['x']},'tap-battle':{phase:'go'},'quiz-rush':{phase:'question'},'orbit-rush':{phase:'go'}}[id];
+const mod=await import('/play/games/'+id+'.js');
+const root=document.getElementById('controllerRoot');
+const api={ root, send(){}, vibrate(){}, onMessage(fn){api._fn=fn;}, showMessage(b,s){root.innerHTML='<div style="color:#fff;padding:30px;font:20px sans-serif">'+b+'<br><small>'+s+'</small></div>';}, get me(){return{id:'x',color:'#a3e635',name:'Rocky'};} };
+const c=mod.createController(api); c.start();
+setTimeout(()=>api._fn&&api._fn(phaseMsg), 250);
+</script></body></html>

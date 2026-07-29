@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TapScreen — Screen</title>
+  <link rel="stylesheet" href="/shared/base.css?v=11" />
+  <link rel="stylesheet" href="/screen/screen.css?v=11" />
+</head>
+<body>
+  <div id="stage">
+    <!-- Arcade menu (flat game grid) -->
+    <div id="menu" class="menu">
+      <header class="menu-head">
+        <div class="brand">◆ TAP<span>SCREEN</span></div>
+        <div id="players" class="players"></div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="pill">PARTY GAMES · NO APP NEEDED</div>
+          <h1 class="hero-title">Play simple games<br>with your friends.</h1>
+          <p class="hero-accent">Your phone is your controller.</p>
+          <p class="hero-sub">Everyone piles onto one screen, phones out, no downloads. Grab your crew and go.</p>
+          <div class="hero-flow">SCAN <span>→</span> JOIN <span>→</span> PLAY</div>
+        </div>
+
+        <!-- Decorative hero image: your phone as the controller -->
+        <aside class="hero-visual" aria-hidden="true">
+          <div class="hv-badge"><span class="dot" style="background:var(--accent)"></span> LIVE DEMO</div>
+          <svg class="hv-art" viewBox="0 0 360 360" role="img" aria-label="A phone acting as a game controller">
+            <defs>
+              <radialGradient id="glow" cx="50%" cy="38%" r="60%">
+                <stop offset="0%" stop-color="#a3e635" stop-opacity=".28" />
+                <stop offset="100%" stop-color="#a3e635" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#14180e" />
+                <stop offset="100%" stop-color="#0b0e08" />
+              </linearGradient>
+              <linearGradient id="stick" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#d9f99d" />
+                <stop offset="100%" stop-color="#a3e635" />
+              </linearGradient>
+              <linearGradient id="btnA" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fdba74" />
+                <stop offset="100%" stop-color="#f97316" />
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="360" height="360" fill="url(#glow)" />
+            <!-- phone body -->
+            <rect x="96" y="34" width="168" height="292" rx="30" fill="#12150e" stroke="#2a2f22" stroke-width="2" />
+            <rect x="150" y="48" width="60" height="10" rx="5" fill="#0b0e08" />
+            <!-- screen -->
+            <rect x="110" y="70" width="140" height="240" rx="18" fill="url(#screen)" stroke="#1f2417" />
+            <!-- header on screen -->
+            <rect x="126" y="86" width="70" height="9" rx="4.5" fill="#2a2f22" />
+            <rect x="126" y="102" width="46" height="7" rx="3.5" fill="#20241a" />
+            <!-- joystick -->
+            <circle cx="150" cy="248" r="30" fill="#0d100a" stroke="#2a2f22" stroke-width="2" />
+            <circle cx="150" cy="248" r="16" fill="url(#stick)" />
+            <!-- action buttons -->
+            <circle cx="214" cy="228" r="15" fill="url(#btnA)" />
+            <circle cx="214" cy="268" r="15" fill="#fbbf24" />
+            <!-- controller hint text -->
+            <text x="180" y="150" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="900" font-size="20" fill="#f2efe4">TAP</text>
+            <text x="180" y="172" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="900" font-size="20" fill="#a3e635">READY</text>
+          </svg>
+        </aside>
+      </section>
+
+      <section class="picker">
+        <div class="picker-head">
+          <h2>Pick your chaos.</h2>
+          <div class="picker-meta" id="pickerMeta"></div>
+        </div>
+        <div id="gameGrid" class="game-grid"></div>
+      </section>
+    </div>
+
+    <!-- Where an active game renders -->
+    <div id="gameRoot" class="game-root hidden"></div>
+
+    <!-- Always-available game controls (restart / back to menu) -->
+    <div id="gameControls" class="game-controls hidden">
+      <button id="btnRestart" class="gc-btn">↻ Restart</button>
+      <button id="btnExit" class="gc-btn">✕ Menu</button>
+    </div>
+
+    <!-- Game lobby overlay (shown after a game is selected) -->
+    <div id="lobby" class="lobby hidden">
+      <header class="lobby-top">
+        <div class="lobby-game">
+          <div class="lobby-emoji" id="lobbyEmoji">🎮</div>
+          <div>
+            <div class="lobby-title" id="lobbyTitle">Game</div>
+            <div class="lobby-kicker">GAME LOBBY</div>
+          </div>
+        </div>
+        <button class="lobby-close" id="lobbyClose">Close <span>✕</span></button>
+      </header>
+
+      <div class="lobby-cards">
+        <section class="lcard">
+          <div class="lcard-label">GRAB YOUR PHONE</div>
+          <div class="lobby-qr-wrap"><img id="lobbyQR" alt="Join QR code" /></div>
+          <p class="lobby-join-line">Go to <b id="lobbyHost">—</b> and punch in the code:</p>
+          <div class="code-tiles" id="codeTiles"></div>
+        </section>
+
+        <section class="lcard">
+          <div class="lcard-head">
+            <div class="lcard-label">PLAYERS</div>
+            <div class="lcard-count" id="playerCount">0/8</div>
+          </div>
+          <div class="lobby-players" id="lobbyPlayers">
+            <div class="lobby-waiting">waiting for friends to join…</div>
+          </div>
+        </section>
+      </div>
+
+      <button class="lobby-cta" id="lobbyStart" disabled>Waiting for a phone to join…</button>
+    </div>
+
+    <!-- Connection / toast -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/screen/screen.js?v=11"></script>
+</body>
+</html>

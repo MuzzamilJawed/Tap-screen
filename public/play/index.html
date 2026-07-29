@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>TapScreen — Controller</title>
+  <link rel="stylesheet" href="/shared/base.css" />
+  <link rel="stylesheet" href="/play/controller.css" />
+</head>
+<body>
+  <!-- Join screen -->
+  <section id="joinView" class="view">
+    <div class="join-card">
+      <div class="j-logo">TapScreen</div>
+      <p class="j-sub">Enter the code shown on the big screen.</p>
+      <input id="codeInput" class="field code-input" maxlength="4" autocapitalize="characters"
+             autocomplete="off" placeholder="CODE" inputmode="text" />
+      <input id="nameInput" class="field" maxlength="12" placeholder="Your name" autocomplete="off" />
+      <button id="joinBtn" class="btn">Join</button>
+      <div id="joinMsg" class="j-msg"></div>
+    </div>
+  </section>
+
+  <!-- Lobby / active controller -->
+  <section id="playView" class="view hidden">
+    <header class="c-top">
+      <span class="dot" id="meDot"></span>
+      <span id="meName" class="me-name"></span>
+      <span class="spacer"></span>
+      <span id="statusPill" class="pill">Lobby</span>
+    </header>
+    <div id="controllerRoot" class="controller-root"></div>
+  </section>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/play/controller.js"></script>
+</body>
+</html>

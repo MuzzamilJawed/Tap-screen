@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>TapScreen — Party Games</title>
+  <link rel="stylesheet" href="/shared/base.css" />
+  <style>
+    .landing {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .hero {
+      text-align: center;
+      max-width: 560px;
+      width: 100%;
+    }
+    .logo {
+      font-size: clamp(48px, 12vw, 108px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+      background: linear-gradient(120deg, #a3e635 40%, #fb923c);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 8px;
+    }
+    .tag { color: var(--muted); font-size: 18px; margin-bottom: 40px; }
+    .choices { display: grid; gap: 16px; }
+    .choice {
+      display: flex; align-items: center; gap: 16px;
+      padding: 22px 24px; border-radius: 18px; text-align: left;
+      background: var(--panel); border: 1px solid var(--line);
+      color: var(--text); text-decoration: none;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+    .choice:hover { transform: translateY(-3px); border-color: var(--accent); background: #161a10; }
+    .choice .emoji { font-size: 34px; }
+    .choice h2 { font-size: 20px; margin: 0 0 2px; }
+    .choice p { margin: 0; color: var(--muted); font-size: 14px; }
+    .foot { margin-top: 36px; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="landing">
+    <div class="hero">
+      <div class="logo">TapScreen</div>
+      <p class="tag">Big screen games. Your phone is the controller.</p>
+      <div class="choices">
+        <a class="choice" href="/screen/">
+          <span class="emoji">📺</span>
+          <span>
+            <h2>Open on this screen</h2>
+            <p>Laptop or TV — this becomes the game board and shows a room code.</p>
+          </span>
+        </a>
+        <a class="choice" href="/play/">
+          <span class="emoji">🎮</span>
+          <span>
+            <h2>Join with your phone</h2>
+            <p>Enter the room code to turn your phone into a controller.</p>
+          </span>
+        </a>
+      </div>
+      <p class="foot">Tip: open the screen on your TV, then scan or type the code on each phone.</p>
+    </div>
+  </div>
+</body>
+</html>
