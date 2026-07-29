@@ -1,6 +1,9 @@
 import { GAME_BY_ID } from '/shared/games.js';
 
-const socket = io();
+const socket = (typeof io === 'function') ? io() : (() => {
+  console.warn('[TapScreen] Socket.IO unavailable — this controller needs a running server to join a room.');
+  return { on() {}, once() {}, emit() {}, connected: false };
+})();
 const el = (id) => document.getElementById(id);
 
 let me = null;

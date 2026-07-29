@@ -3,7 +3,13 @@ import { GAMES, GAME_BY_ID } from '/shared/games.js';
 // ---------------------------------------------------------------------------
 // Socket + shared screen API for games
 // ---------------------------------------------------------------------------
-const socket = io();
+// If the Socket.IO server isn't reachable (e.g. deployed to a static host with no
+// running server), `io` won't exist. Fall back to a no-op stub so the rest of the
+// menu — the game grid, keyboard nav — still renders instead of hard-crashing.
+const socket = (typeof io === 'function') ? io() : (() => {
+  console.warn('[TapScreen] Socket.IO unavailable — realtime rooms are disabled. Run `node server.js` (or deploy to a host that does) to host rooms.');
+  return { on() {}, once() {}, emit() {}, connected: false };
+})();
 let roomCode = null;
 let hostAddr = location.host; // phone-reachable "ip:port", replaced by server value
 const players = new Map();     // playerId -> {id,name,color,connected}

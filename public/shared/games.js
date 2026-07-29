@@ -56,6 +56,15 @@ export const GAMES = [
     controller: 'sling',
   },
   {
+    id: 'penalty',
+    title: 'Penalty Shootout',
+    tagline: 'Aim, power up & bury it — or dive and save it. 3 or 5 kicks, then sudden death.',
+    emoji: '⚽',
+    color: '#4ade80',
+    minPlayers: 1,
+    controller: 'penalty',
+  },
+  {
     id: 'cricket',
     title: 'Cricket Clash',
     tagline: 'Bat or bowl in a floodlit 3D stadium. 1v1 or take on the CPU — most runs wins.',

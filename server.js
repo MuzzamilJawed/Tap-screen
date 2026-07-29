@@ -35,7 +35,27 @@ const PORT = process.env.PORT || 3000;
 const HOST_IP = detectLanIP();
 const HOST = `${HOST_IP}:${PORT}`;
 
+// Resolve the phone-reachable base URL used for QR codes and join links.
+// Priority: explicit PUBLIC_HOST env → reverse-proxy forwarded host (Render, Railway,
+// Heroku, …) → detected LAN IP (local Wi-Fi dev). This lets the same code serve a
+// public HTTPS domain in the cloud and a `192.168.x.x:3000` address at home.
+function resolvePublic(headers = {}) {
+  if (process.env.PUBLIC_HOST) {
+    const raw = process.env.PUBLIC_HOST.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    const proto = process.env.PUBLIC_HOST.startsWith('http://') ? 'http' : 'https';
+    return { host: raw, proto, base: `${proto}://${raw}` };
+  }
+  const xfHost = headers['x-forwarded-host'];
+  if (xfHost) {
+    const host = String(xfHost).split(',')[0].trim();
+    const proto = String(headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
+    return { host, proto, base: `${proto}://${host}` };
+  }
+  return { host: HOST, proto: 'http', base: `http://${HOST}` };
+}
+
 const app = express();
+app.set('trust proxy', true); // honor X-Forwarded-* from Render's proxy
 const server = http.createServer(app);
 const io = new Server(server);
 
@@ -55,24 +75,27 @@ app.get('/favicon.ico', (_req, res) => {
 });
 
 // Lets any page discover the phone-reachable host for QR / join links.
-app.get('/api/host', (_req, res) => res.json({ host: HOST, ip: HOST_IP, port: Number(PORT) }));
+app.get('/api/host', (req, res) => {
+  const { host, base } = resolvePublic(req.headers);
+  res.json({ host, base, port: Number(PORT) });
+});
 
 // Create a room over plain HTTP so the screen can show its code + QR IMMEDIATELY,
 // without waiting on (or depending on) a socket event that could be missed.
-app.post('/api/room', (_req, res) => {
+app.post('/api/room', (req, res) => {
   const code = makeCode();
   const room = new Room(code, null); // screen attaches its socket next
   rooms.set(code, room);
   // Reap the room if no screen socket attaches shortly (e.g. tab closed instantly).
   setTimeout(() => { const r = rooms.get(code); if (r && !r.screenId) rooms.delete(code); }, 60000);
-  res.json({ code, host: HOST });
+  res.json({ code, host: resolvePublic(req.headers).host });
 });
 
 // QR code as a plain PNG image — the screen just points an <img> at this, so the
 // QR never depends on socket timing or client-side libraries.
 app.get('/qr/:code', async (req, res) => {
   const code = String(req.params.code).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
-  const joinUrl = `http://${HOST}/play/?c=${code}`;
+  const joinUrl = `${resolvePublic(req.headers).base}/play/?c=${code}`;
   try {
     const buf = await QRCode.toBuffer(joinUrl, {
       type: 'png', margin: 1, width: 320, color: { dark: '#0a0c08', light: '#ffffff' },
@@ -150,7 +173,7 @@ io.on('connection', (socket) => {
     socket.data.roomCode = code;
     socket.data.role = 'screen';
     socket.join(code);
-    socket.emit('screen:created', { code, host: HOST, players: room.playerList() });
+    socket.emit('screen:created', { code, host: resolvePublic(socket.handshake.headers).host, players: room.playerList() });
   });
 
   // Legacy flow: create room over the socket (kept so older cached clients still work).
@@ -161,7 +184,7 @@ io.on('connection', (socket) => {
     socket.data.roomCode = code;
     socket.data.role = 'screen';
     socket.join(code);
-    socket.emit('screen:created', { code, host: HOST });
+    socket.emit('screen:created', { code, host: resolvePublic(socket.handshake.headers).host });
   });
 
   // --- Screen picks a game / returns to lobby --------------------------------

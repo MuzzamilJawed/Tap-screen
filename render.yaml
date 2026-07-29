@@ -1,0 +1,16 @@
+# Render Blueprint for TapScreen.
+# TapScreen is a stateful realtime server (Express + Socket.IO), so it must run as a
+# persistent "web service" — NOT static hosting. Render provides HTTPS + WebSockets and
+# injects PORT automatically; server.js already listens on process.env.PORT and derives
+# the public host from the X-Forwarded-* headers, so no other config is needed.
+services:
+  - type: web
+    name: tapscreen
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/host
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
